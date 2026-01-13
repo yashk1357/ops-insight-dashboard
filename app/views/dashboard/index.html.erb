@@ -1,0 +1,12 @@
+<h1>Live Traffic Monitor</h1>
+
+<%= turbo_stream_from "visits" %>
+
+<div id="stats" class="mb-8 p-4 bg-blue-50 border border-blue-200">
+  <h3>Total Visits: <span id="count"><%= Visit.count %></span></h3>
+</div>
+
+<div id="visit-list" class="border p-4 h-96 overflow-y-auto">
+  <p class="text-gray-400">Waiting for live traffic...</p>
+  <%# New visits will appear here automatically %>
+</div>

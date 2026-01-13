@@ -1,0 +1,5 @@
+<div class="p-2 border-b animate-pulse">
+  <strong><%= visit.ip_address %></strong> visited 
+  <code class="bg-gray-100"><%= visit.page_path %></code> 
+  <span class="text-xs text-gray-500"><%= visit.created_at.strftime("%H:%M:%S") %></span>
+</div>

@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'rails-app'
+    static_configs:
+      # We point this to the 'exporter' service on port 9394
+      - targets: ['exporter:9394']

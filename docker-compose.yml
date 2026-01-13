@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=yash
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=analytics_dashboard_development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yash -d analytics_dashboard_development"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/var/lib/redis/data
+
+  web:
+    build: .
+    environment:
+      - RAILS_ENV=development
+      - DATABASE_URL=postgres://yash:password@db:5432/analytics_dashboard_development
+      - REDIS_URL=redis://redis:6379/1
+      # This MUST match the service name below
+      - PROMETHEUS_EXPORTER_HOST=exporter 
+    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails s -b '0.0.0.0'"
+    volumes:
+      - .:/rails
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      exporter:
+        condition: service_started
+
+  # This is the "Ear" that Rails talks to
+  exporter:
+    image: ruby:3.3-slim
+    command: bash -c "gem install prometheus_exporter && prometheus_exporter --bind 0.0.0.0"
+    ports:
+      - "9394:9394"
+
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    # Prometheus needs to scrape the 'exporter' service
+    depends_on:
+      - exporter
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres_data:
+  redis_data:
